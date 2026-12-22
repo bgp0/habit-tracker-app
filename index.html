@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Streakly — Habit Tracker</title>
+<meta name="description" content="Streakly is a friendly habit tracker with daily check-ins, streaks, a weekly grid and a canvas chart. Built with HTML, CSS and vanilla JavaScript.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#" aria-label="Streakly home"><span class="brand-mark" aria-hidden="true">S</span><span>Streakly</span></a>
+  <p class="top-date" id="topDate"></p>
+  <div class="top-actions">
+    <button class="btn btn-ghost" id="resetBtn" type="button">Reset demo data</button>
+    <button class="btn btn-primary" id="addBtn" type="button">+ New habit</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero" aria-labelledby="pageTitle">
+    <div class="hero-copy">
+      <p class="eyebrow">Small steps, every day</p>
+      <h1 id="pageTitle">Keep the streak alive.</h1>
+      <p class="hero-sub">Check in today, tap any day this week to fix a missed log, and watch your consistency grow.</p>
+    </div>
+    <dl class="stats" aria-label="Habit statistics">
+      <div class="stat"><dt>Active habits</dt><dd id="statActive">0</dd></div>
+      <div class="stat"><dt>Done today</dt><dd id="statDone">0</dd></div>
+      <div class="stat"><dt>Best streak</dt><dd id="statBest">0<span> days</span></dd></div>
+      <div class="stat stat-accent"><dt>Today</dt><dd id="statTodayPct">0%</dd></div>
+    </dl>
+  </section>
+
+  <section class="controls" aria-label="Filter habits">
+    <div class="search-box">
+      <label for="searchInput">Search habits</label>
+      <input id="searchInput" type="search" placeholder="Search by name or category…" autocomplete="off">
+    </div>
+    <div class="chips" id="categoryChips" role="group" aria-label="Filter by category"></div>
+  </section>
+
+  <div class="layout">
+    <section aria-labelledby="habitsTitle">
+      <div class="section-head">
+        <h2 id="habitsTitle">Your habits</h2>
+        <p id="weekLabel"></p>
+      </div>
+      <div class="habit-grid" id="habitGrid"></div>
+      <div class="empty" id="emptyState" hidden>
+        <div class="empty-icon" aria-hidden="true">🌱</div>
+        <h3 id="emptyTitle">No habits yet</h3>
+        <p id="emptyText">Add your first habit and start a streak today.</p>
+        <button class="btn btn-primary" id="emptyAddBtn" type="button">+ Add a habit</button>
+      </div>
+    </section>
+
+    <aside class="side" aria-label="Weekly overview">
+      <section class="panel" aria-labelledby="chartTitle">
+        <div class="panel-head"><h2 id="chartTitle">Last 7 days</h2><span id="chartTotal"></span></div>
+        <canvas id="weekChart" width="640" height="360" role="img" aria-label="Bar chart of habit completions per day for the last seven days"></canvas>
+        <p class="panel-note">Completions per day, today included.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="progressTitle">
+        <h2 id="progressTitle">Progress</h2>
+        <div class="progress-row">
+          <div class="progress-label"><span>Today</span><strong id="todayPctLabel">0%</strong></div>
+          <div class="bar" role="progressbar" aria-label="Completion today" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="todayBarWrap"><span id="todayBar"></span></div>
+          <p class="panel-note" id="todayNote"></p>
+        </div>
+        <div class="progress-row">
+          <div class="progress-label"><span>This week <small>(vs weekly targets)</small></span><strong id="weekPctLabel">0%</strong></div>
+          <div class="bar bar-amber" role="progressbar" aria-label="Completion this week against targets" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="weekBarWrap"><span id="weekBar"></span></div>
+          <p class="panel-note" id="weekNote"></p>
+        </div>
+      </section>
+
+      <section class="panel tip" aria-labelledby="tipTitle">
+        <h2 id="tipTitle">How streaks work</h2>
+        <p>Your current streak counts consecutive completed days ending today — or yesterday, if today is still open. Missing a full day resets it, but your best streak is kept forever.</p>
+      </section>
+    </aside>
+  </div>
+
+  <footer class="footer">
+    <p>Streakly is a front-end demo. Your habits are stored only in this browser (localStorage) — no account, no server.</p>
+  </footer>
+</main>
+
+<div class="modal-backdrop" id="modalBackdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h2 id="modalTitle">New habit</h2>
+      <button class="icon-btn" id="modalClose" type="button" aria-label="Close dialog">✕</button>
+    </div>
+    <form id="habitForm" novalidate>
+      <input type="hidden" id="fieldId">
+      <div class="field">
+        <label for="fieldName">Habit name *</label>
+        <input id="fieldName" type="text" maxlength="60" placeholder="e.g. Read 20 minutes" required>
+        <p class="field-error" id="nameError" hidden>Please give your habit a name.</p>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="fieldCategory">Category</label>
+          <select id="fieldCategory">
+            <option>Health</option><option>Fitness</option><option>Mind</option>
+            <option>Learning</option><option>Work</option><option>Personal</option><option>Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fieldTarget">Target days / week</label>
+          <select id="fieldTarget">
+            <option value="1">1 day</option><option value="2">2 days</option><option value="3">3 days</option>
+            <option value="4">4 days</option><option value="5" selected>5 days</option><option value="6">6 days</option><option value="7">Every day</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="fieldIcon">Icon</label>
+          <select id="fieldIcon">
+            <option value="🌱">🌱 Grow</option><option value="🏃">🏃 Run</option><option value="📚">📚 Read</option>
+            <option value="💧">💧 Water</option><option value="🧘">🧘 Meditate</option><option value="🎨">🎨 Create</option>
+            <option value="💻">💻 Code</option><option value="🎵">🎵 Music</option><option value="✍️">✍️ Write</option>
+            <option value="😴">😴 Sleep</option><option value="🥗">🥗 Eat well</option><option value="💪">💪 Strength</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fieldReminder">Reminder time <span class="optional">(optional)</span></label>
+          <input id="fieldReminder" type="time">
+        </div>
+      </div>
+      <fieldset class="field">
+        <legend>Colour</legend>
+        <div class="swatches" id="swatches"></div>
+      </fieldset>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="modalCancel" type="button">Cancel</button>
+        <button class="btn btn-primary" type="submit" id="modalSave">Add habit</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script src="js/main.js"></script>
+</body>
+</html>
